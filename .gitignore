@@ -1,5 +1,25 @@
+# Ignorer les fichiers d'environnement (clés API, secrets)
 .env
+backend/.env
+
+# Python
 __pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.sqlite3
+
+# Environnement virtuel
 env/
+venv/
+
+# IDEs
 .vscode/
-node_modules/
+.idea/
+
+# Logs
+*.log
+
+# Fichiers système
+.DS_Store
+Thumbs.db
