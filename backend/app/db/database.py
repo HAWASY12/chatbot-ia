@@ -23,3 +23,12 @@ def init_db():
 
 def get_conn():
     return sqlite3.connect(DB_PATH)
+
+
+def is_db_empty():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("SELECT COUNT(*) FROM conversations")
+    total = cursor.fetchone()[0]
+    conn.close()
+    return total == 0

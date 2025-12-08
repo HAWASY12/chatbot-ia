@@ -1,30 +1,32 @@
-# dashboard/streamlit_app.py
+# dashboard/streamlit_chat.py
 import streamlit as st
-import pandas as pd
-import sqlite3
-from pathlib import Path
+import requests
 
-# Chemin relatif vers la DB du backend
-DB = Path(__file__).parent.parent / "backend" / "app" / "chatbot.db"
-st.set_page_config(page_title="Dashboard Chatbot", layout="wide")
-st.title("Dashboard du Chatbot - Restaurant")
+st.title("Chatbot IA - Restaurant")
 
-if not DB.exists():
-    st.warning("Base de données introuvable. Lance le backend et produis des messages pour remplir la DB.")
-else:
-    conn = sqlite3.connect(DB)
-    df = pd.read_sql_query("SELECT id, user_id, user_message, bot_reply, channel, created_at FROM conversations ORDER BY created_at DESC", conn)
+if "messages" not in st.session_state:
+    st.session_state.messages = []
 
-    st.metric("Total messages", len(df))
+user_input = st.text_input("Vous :", "")
 
-    st.subheader("Top messages (exemples fréquents)")
-    if not df.empty:
-        top = df['user_message'].value_counts().head(10)
-        st.table(top)
-    else:
-        st.write("Aucune conversation enregistrée pour le moment.")
+if st.button("Envoyer") and user_input.strip() != "":
+    # Appel au backend FastAPI
+    try:
+        response = requests.post(
+            "http://127.0.0.1:8000/chat",
+            json={"message": user_input, "user_id": "guest", "channel": "web"}
+        )
+        if response.status_code == 200:
+            reply = response.json()["reply"]
+        else:
+            reply = f"Erreur {response.status_code}"
+    except Exception as e:
+        reply = f"Erreur: {e}"
 
-    st.subheader("Dernières conversations")
-    st.dataframe(df.head(200))
+    # Stockage dans la session
+    st.session_state.messages.append(("Vous", user_input))
+    st.session_state.messages.append(("Bot", reply))
 
-    conn.close()
+# Affichage des messages
+for sender, message in st.session_state.messages:
+    st.markdown(f"**{sender}** : {message}")
